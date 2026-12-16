@@ -210,10 +210,10 @@ function formatDuration(durationMs, isError) {
   const minutes = Math.floor((seconds % 3600) / 60);
   const remainingSeconds = seconds % 60;
   const parts = [];
-  if (hours) parts.push(`${hours} ч`);
-  if (minutes) parts.push(`${minutes} мин`);
-  if (remainingSeconds || !parts.length) parts.push(`${remainingSeconds} с`);
-  return `${isError ? 'Ошибка через' : 'Ответ за'} ${parts.join(' ')}`;
+  if (hours) parts.push(`${hours} 小时`);
+  if (minutes) parts.push(`${minutes} 分钟`);
+  if (remainingSeconds || !parts.length) parts.push(`${remainingSeconds} 秒`);
+  return `${isError ? '错误耗时' : '回复耗时'} ${parts.join(' ')}`;
 }
 
 async function emitBoth({ tabId = null, title = 'ChatGPT', message = '回复已完成。', isTest = false, isError = false, isWarning = false, durationMs = null, retryReason = '', ticket = null } = {}) {
