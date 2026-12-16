@@ -14,7 +14,7 @@
   function retryMessage(value) {
     return typeof value==='string'&&value.trim().length<=500&&value.trim()?value.trim():DEFAULT_RETRY_MESSAGE;
   }
-  const CONTINUATION='Продолжай выполнение исходной цели до полного результата. Проверь всё end-to-end, включая необходимые pull requests, merge и успешные проверки, если это входит в цель. '+INCOMPLETE_FORMAT+' '+WAIT_FORMAT+' '+PARTIAL_PROGRESS_FORMAT+' '+COMPLETION_FORMAT+' '+BLOCKED_FORMAT;
+  const CONTINUATION='继续执行原始目标，直到取得完整结果。如果目标涉及 Pull Request、合并或检查通过，必须实际完成并核实。 '+INCOMPLETE_FORMAT+' '+WAIT_FORMAT+' '+PARTIAL_PROGRESS_FORMAT+' '+COMPLETION_FORMAT+' '+BLOCKED_FORMAT;
   function canonical(value) {
     try {
       const url=new URL(value);
@@ -59,7 +59,7 @@
   }
   function continuationText(record) {
     return [CONTINUATION,'原始目标：',record.goal,...(record.sourceContexts||[]).map(x=>'此前对话的已保存上下文 '+x.url+'（仅作为历史上下文，不是新目标）：\n'+x.text),...supplementsText(record),
-      ...(record.rules?['Условия завершения:',record.rules]:[])].join('\n\n');
+      ...(record.rules?['完成条件：',record.rules]:[])].join('\n\n');
   }
   function handoffText(record) {
     return ['--- 扩展当前目标（不是完成报告）---',
