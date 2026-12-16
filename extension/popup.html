@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <title>ChatGPT Goals, Notifications &amp; Retries</title>
+  <title>ChatGPT 目标管理、通知与自动重试</title>
   <style>
     body {
       font-family: system-ui, sans-serif;
@@ -45,45 +45,45 @@
   </style>
 </head>
 <body>
-  <header><img src="icons/icon48.png" width="30" height="30" alt=""><h1>ChatGPT Goals, Notifications &amp; Retries</h1></header>
-  <p>Get a sound and desktop notification when ChatGPT finishes.</p>
+  <header><img src="icons/icon48.png" width="30" height="30" alt=""><h1>ChatGPT 目标管理、通知与自动重试</h1></header>
+  <p>ChatGPT 回复完成或发生错误时，播放提示音并显示桌面通知。</p>
   <section aria-labelledby="retry-heading">
-    <h2 id="retry-heading">Automatic retry</h2>
+    <h2 id="retry-heading">自动重试</h2>
     <form id="retry-form">
-      <label for="retry-message">Retry message</label>
+      <label for="retry-message">重试消息</label>
       <textarea id="retry-message" maxlength="500" rows="2" aria-describedby="retry-help" disabled></textarea>
-      <p id="retry-help">Sent when ChatGPT encounters an error and it’s safe to retry. Leave blank to use the default.</p>
-      <button id="retry-save" disabled>Save retry message</button>
+      <p id="retry-help">仅在检测到错误且确认可以安全重试时发送。留空则使用默认内容。</p>
+      <button id="retry-save" disabled>保存重试消息</button>
       <div id="retry-status" role="status"></div>
     </form>
   </section>
-  <details id="tools"><summary>Tools</summary>
-  <button id="test">Test sound + notification</button>
-  <button id="handoff" style="margin-top:8px">Download latest chat transfer</button>
+  <details id="tools"><summary>工具</summary>
+  <button id="test">测试提示音和桌面通知</button>
+  <button id="handoff" style="margin-top:8px">下载最近一次对话迁移记录</button>
   <section id="title-recovery" hidden style="margin-top:8px">
-    <p>Saved title: <strong id="desired-title"></strong></p>
-    <button id="recover-title">Restore chat title</button>
+    <p>已保存的对话标题： <strong id="desired-title"></strong></p>
+    <button id="recover-title">恢复对话标题</button>
   </section>
-  <button id="journal" style="margin-top:8px">Activity log</button>
+  <button id="journal" style="margin-top:8px">活动日志</button>
   <div id="status" role="status"></div>
   </details>
   <section id="goal-panel" aria-labelledby="goal-heading">
-    <h2 id="goal-heading">Goal for this chat</h2>
-    <p>Keep ChatGPT working toward an objective within the limits below.</p>
-    <label for="goal-text">Objective</label>
-    <textarea id="goal-text" maxlength="10000" placeholder="Describe the result you want"></textarea>
-    <div id="goal-followups" role="note" aria-label="Updates to the objective" hidden></div>
-    <label for="goal-rules">Completion criteria (optional)</label>
-    <textarea id="goal-rules" maxlength="5000" placeholder="For example, all checks pass and the PR is merged"></textarea>
+    <h2 id="goal-heading">当前对话的目标任务</h2>
+    <p>让 ChatGPT 持续围绕指定目标工作，并遵守下方续接次数和时间限制。</p>
+    <label for="goal-text">目标内容</label>
+    <textarea id="goal-text" maxlength="10000" placeholder="描述你希望最终完成的结果"></textarea>
+    <div id="goal-followups" role="note" aria-label="目标补充说明" hidden></div>
+    <label for="goal-rules">完成条件（可选）</label>
+    <textarea id="goal-rules" maxlength="5000" placeholder="例如：所有检查通过，并且 PR 已合并"></textarea>
     <div class="goal-limits">
-      <div><label for="goal-max">Max follow-ups</label><input type="number" id="goal-max" min="1" max="100" step="1" value="30"></div>
-      <div><label for="goal-minutes">Time limit (minutes)</label><input type="number" id="goal-minutes" min="1" max="1440" step="1" value="1440"></div>
+      <div><label for="goal-max">最大自动续接次数</label><input type="number" id="goal-max" min="1" max="100" step="1" value="30"></div>
+      <div><label for="goal-minutes">时间限制（分钟）</label><input type="number" id="goal-minutes" min="1" max="1440" step="1" value="1440"></div>
     </div>
     <div class="goal-buttons">
-      <button id="goal-start">Start Goal</button>
-      <button id="goal-pause" disabled>Pause</button>
-      <button id="goal-resume" disabled>Resume</button>
-      <button id="goal-stop" disabled>Stop</button>
+      <button id="goal-start">启动目标任务</button>
+      <button id="goal-pause" disabled>暂停</button>
+      <button id="goal-resume" disabled>继续</button>
+      <button id="goal-stop" disabled>停止</button>
     </div>
     <div id="goal-status" role="status" aria-live="polite"></div>
   </section>
