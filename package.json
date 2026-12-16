@@ -2,7 +2,7 @@
   "name": "chatgpt-chrome-extension-for-pro",
   "version": "1.8.187",
   "private": true,
-  "description": "Chrome extension for ChatGPT completion alerts, guarded retries and conversation handoffs.",
+  "description": "ChatGPT 回复完成提醒、安全重试、目标自动续接与上下文迁移扩展。",
   "license": "AGPL-3.0-only",
   "engines": {
     "node": ">=26.0.0"

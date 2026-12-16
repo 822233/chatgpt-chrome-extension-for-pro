@@ -1,81 +1,100 @@
-# ChatGPT Chrome Extension for Pro
+# ChatGPT 目标管理、通知与自动重试
 
-**Goal, completion/error alerts, automatic error recovery, and chat-limit handoffs for long-running ChatGPT tasks.**
+**面向长时间 ChatGPT 任务的自动续接、完成/错误提醒、错误恢复和上下文迁移扩展。**
 
-<img width="970" height="164" alt="image" src="https://github.com/user-attachments/assets/83e7f1c7-bbfb-4373-892f-a04a18aa4945" />
-<img width="241" height="438" alt="image" src="https://github.com/user-attachments/assets/3c2c5c2a-9373-4ccf-973d-d5c9daa5b9b0" />
-<img width="351" height="429" alt="image" src="https://github.com/user-attachments/assets/2cbb5d54-ed51-4dbd-8a07-73521bf05262" />
+版本：**1.8.187** · Chrome / Chromium **116+** · 无需构建步骤
 
-Version **1.8.187** · Chrome / Chromium **116+** · No build required
+<img width="970" height="164" alt="项目界面预览" src="https://github.com/user-attachments/assets/83e7f1c7-bbfb-4373-892f-a04a18aa4945" />
+<img width="241" height="438" alt="扩展弹窗预览" src="https://github.com/user-attachments/assets/3c2c5c2a-9373-4ccf-973d-d5c9daa5b9b0" />
+<img width="351" height="429" alt="目标任务界面预览" src="https://github.com/user-attachments/assets/2cbb5d54-ed51-4dbd-8a07-73521bf05262" />
 
-## Features
+[English](README.en.md) · [许可证](LICENSE) · [上游说明](NOTICE.md)
 
-| Feature | What it does |
+## 功能
+
+| 功能 | 说明 |
 | --- | --- |
-| **Desktop alerts** | Sound, answer or error preview, and elapsed response time when known. |
-| **Animated waiting indicator** | A rotating blue loader in the tab favicon while a request is running, including background tabs. Animation pauses when Chrome is unfocused. No estimated percentages. |
-| **Scheduled-task clock** | Shows a clock for a native scheduled-task card. Watches for actual continuation with a five-minute fallback check; does not parse localized dates or refresh the page. |
-| **Red / green status icons** | Red for stopped errors, green for completed responses, in notifications and the tab favicon. |
-| **Unread result dot** | A blue dot marks unseen results. Viewing the chat removes the dot and its OS notifications; the green/red result stays until your next send. |
-| **Goal auto-continue** | Turn on Goal beside reasoning effort, type the objective in ChatGPT’s normal composer, and send it yourself; each fully completed non-marker answer triggers one guarded continuation. New completion instructions require a plain response containing only `GOAL_COMPLETE`; it completes the goal. An exact `GOAL_BLOCKED` stops continuations when legitimate available work is exhausted and a blocker remains. Durable pause/resume/stop, continuation/time limits, unknown-send fencing, and confirmed-chat handoff. |
-| **Automatic retries** | A browser alarm checks loaded, unfrozen chats every five minutes, including late delivery errors; DOM changes trigger earlier checks. It never reloads pages or resets retry/Stop fences. Sends `доделай е2е` (“finish end-to-end”) up to **4 times within 2 minutes**. `Unknown error` follows the native action: retry here or transfer context when ChatGPT offers a new chat. Stops interrupted generation before retrying. Stops on exhausted limits or an unconfirmed send. A durable per-chat claim prevents duplicate retries from multiple tabs. Only a request-confirmed manual send resets the retry state. |
-| **Draft protection** | Saves and restores your draft around automatic sends. Your draft is never used as an automatic message. Native rich-link labels are matched to their submitted URLs without treating unrelated drafts as recovery text. Hidden native prompt context also blocks automatic sending. Concurrent edits and user attachments cancel handoff preparation; cancelled transfers do not resume later. |
-| **New-chat handoff** | Opens a new chat in the same tab, transfers up to the last **10 eligible messages** in chronological order (grouping visible progress from one assistant turn and retaining the most recent user request), and requests end-to-end completion. Large context becomes a text attachment. Upload readiness correlates native snapshots by upload ID, so an obsolete uploading label cannot hide the ready file. Readiness is checked for up to three minutes; a pre-send upload timeout is rechecked every five seconds through the same guarded recovery path. Preserves the **source chat’s reasoning mode**, including Pro when available; refuses to send if that mode cannot be restored. Uses the native new-chat toolbar action when the terminal error has no button or its local action is explicitly Retry. Ambiguous or disabled local controls are refused. A shared source-chat claim and a durable one-use navigation claim prevent duplicate handoffs/clicks from multiple contexts. A proven pre-navigation button refusal can recover once, preserving the same handoff and Goal; uncertain clicks stay fenced. |
-| **Title continuity** | Keeps the original chat name with an incrementing suffix: `(1)`, `(2)`, etc. Waits for the first response to finish and rename controls to become ready. |
-| **Reload recovery** | Saves request/response bindings and elapsed-time metadata locally. Reattaches to existing tabs after an extension reload; restores safe draft backups without repeating uncertain sends. Follows a new chat from its initial page to its permanent URL using native first-message evidence. Rebinds renumbered native turns using exact sent text and a unique recorded request. Restores terminal error alerts after worker restarts without releasing retry locks. Delayed requests are acknowledged against the exact committed click interval; accepted historical sends and request-confirmed manual follow-ups can recover after reopening a tab without resending. |
-| **Persistent activity log** | Records chat IDs, source/destination URLs, send intents, sent text, confirmations, retry counts, and stop reasons. Preserves recovery copies across extension updates. |
-| **Safe recovery** | Recognizes a completed response after a failed network stream or extension worker restart. A native completed first reply can clear a stale loader even when ChatGPT drops its user-message item, using the exact recorded request and native chat controller. This observation never confirms or replays an unknown handoff. Unbound idle requests are rechecked every five minutes without refreshing the page. Service warnings do not replace response status. Reports visible errors even when retries are blocked. Pre-send handoff readiness/upload timeouts can recover when the new-chat editor is empty, with no later request or send intent. Retries preparation at most three times, checking every five minutes; preserves Goal budgets and Pause/Stop. A positively refused retry click can prepare again at most twice, preserving retry/Goal limits; unknown sends stay blocked. Unconfirmed sends are never blindly repeated. Disposes obsolete extension observers and timers. |
+| 桌面通知 | ChatGPT 回复完成或出现错误时，播放提示音并显示桌面通知；尽可能显示回复/错误摘要和耗时。 |
+| 标签页状态图标 | 标签页图标显示生成中动画、成功/错误状态和未读提示；不伪造百分比进度。 |
+| 定时任务状态 | 识别 ChatGPT 原生定时任务卡片，显示任务时钟，并通过实际状态变化确认续接。 |
+| 目标自动续接（Goal） | 为指定目标持续工作。每次完整回复后检查是否完成；未完成时按限制自动续接。支持暂停、恢复、停止、续接次数上限和时间上限。 |
+| 自动错误重试 | 检测可恢复错误，在安全条件满足时自动重试；默认最多 4 次 / 2 分钟。未知发送结果不会盲目重复发送。 |
+| 上下文迁移 | 对话达到长度上限时，在同一标签页创建新对话，按时间顺序转移最近最多 10 条符合条件的消息；较大上下文可作为文本附件。 |
+| 推理模式保留 | 迁移时保存并恢复源对话的推理模式；无法确认原模式时停止迁移，不擅自降级或切换模型。 |
+| 标题连续性 | 新对话沿用原对话标题，并使用递增编号，例如 `(1)`、`(2)`。 |
+| 草稿保护 | 自动发送前后保护用户草稿；草稿和用户附件不会被当作自动消息发送。检测到并发编辑时取消迁移准备。 |
+| 活动日志 | 本地记录对话 ID、源/目标地址、发送意图、消息文本、确认结果、重试次数和停止原因。 |
+| 安全恢复 | 扩展重载或后台 Worker 重启后恢复可验证状态；无法确认发送结果时保持阻止状态，不重复发送。 |
 
-Late native red error containers are recognized independently of their translated copy when bound to the current writable turn. Conversation-length limits keep the handoff path. A pending native action is observed again without consuming a retry; a hung tab or lost scan acknowledgement cannot stop later five-minute checks. Existing send, Stop, draft and retry-budget fences still apply.
+**Goal 的完成标记：** 目标全部完成后，模型必须只返回纯文本 `GOAL_COMPLETE`；存在需要用户/仓库所有者介入且无法通过正常等待解决的阻碍时，返回 `GOAL_BLOCKED`。标记是模型的声明，不代表扩展已经独立验证 GitHub、CI、合并或部署状态。
 
-**Automatic retries and handoffs are enabled.** The extension can send continuation commands and create chats. Logs and recovery copies are stored locally and may contain messages and drafts.
+**自动重试和上下文迁移默认启用。** 扩展可能发送续接指令并创建新对话。活动日志和恢复副本保存在本地，可能包含对话内容和草稿。
 
-**Turn on Goal beside the reasoning selector**, write the objective in ChatGPT’s normal message field, then send it yourself. This also works on a new, unsaved chat: the extension binds the submitted message only after verifying its native turn, request and permanent conversation URL. The first message is unchanged; the completion protocol is included in subsequent automatic continuations. Native confirmation is observed for up to 30 minutes with sparse polling; a local timeout keeps the objective pending and background verification continues without resending. If the network request arrives before the click intent is saved, one exact submitted-body observation can be attached to that later intent; ambiguity never authorizes a Goal or send. **⋯** contains optional completion criteria and limits. Defaults are **30 continuations and 24 hours** (1440 minutes). The extension popup retains its separate explicit Start Goal action for saved chats. Pause/resume/stop are persisted across extension reloads. A user's draft and attachments take precedence. If ChatGPT no longer exposes the original user message, **Restore saved goal** in Goal settings explicitly restores the saved objective and verified sent follow-ups without replaying the first send or resetting limits. A matching captured request body and native first-turn identity can recover this binding automatically. Recovery follows recorded handoff operations across chat IDs, preserves the original deadline and sent clarifications, and observes an accepted automatic handoff without treating its payload as a user clarification. An explicit restore backed by a later native-confirmed manual message can supersede an uncertain handoff grant while retaining its recovery copy and never replaying it; ambiguous legacy sends require the explicit Restore action. A Goal blocked by an ordinary failed retry can follow a confirmed terminal-error handoff without resetting its objective or limits; an explicit Pause remains paused through retry failure and transfer. Sent manual follow-ups extend the active Goal without resetting its original objective, deadline or budget; explicit Pause/Stop remain in effect. If the outcome of a click is unknown, the goal is blocked rather than retried.
+**消息队列 / Steer 尚未实现。** 它与 Goal 是独立功能，不应将其视为当前已有能力。
 
-Goal reads ignore unrelated tabs’ composer updates. Trusted send-event freshness is measured when the worker receives the event, so a slow storage queue does not invalidate it. If an old first-message bind failed before saving its intent, an armed Goal with one captured request stays visible after URL allocation. **Restore saved goal** verifies the exact native first-message identity and text, retains the original arm ID, criteria, deadline and budget, and never resends that message. A captured request alone cannot start Goal automatically.
+## 安装
 
-A stopped Goal offers **Resume**, which first reconciles a leftover unspent preparation or a positively accepted send without sending again. Reconciliation alone keeps Stop in effect and preserves verified later clarifications. These stopped-send checks run only after an explicit Resume request, rather than scanning every stopped chat in the background. Resume keeps the same objective, deadline and continuation budget, waits for a currently running native answer, and rechecks its exact user-message identity before continuing. Unknown consumed sends remain fenced.
+1. 下载或克隆本仓库。
+2. 在 Chrome 地址栏打开 `chrome://extensions`。
+3. 开启右上角的「开发者模式」。
+4. 点击「加载已解压的扩展程序」。
+5. 选择仓库中的 `extension/` 文件夹。
 
-New Goal instructions request **only `GOAL_COMPLETE`**, without Markdown, quotes, explanations or a summary, after the whole objective is complete. While work is incomplete, the model is asked to do all available legitimate work without unusual bypasses. CI queues, runner allocation, running checks and deployment propagation are waiting states: the model must use normal waiting/event tools, keep the goal active, and continue when the result arrives, within the existing limits. `GOAL_BLOCKED` is reserved for a genuine need for user/owner intervention that waiting cannot resolve; the Goal stops with an error indicator. Quoted, negated, formatted, embedded or streaming markers do not count. A transient native terminal marker pauses the continuation decision until the exact final reply settles; it does not trigger another send or an early success alert. For replies already in flight under the previous protocol, a plain first-paragraph marker followed by the previously prescribed `Итог:` bullet summary remains accepted. **The marker is the model's declaration; the extension does not independently check CI, merge or GitHub state.** Goal messages and stop rules are stored locally and retained when a native handoff to a new chat is confirmed.
+无需重启 Chrome。扩展会尝试接入已经打开的 ChatGPT 标签页，不会主动刷新页面。Chrome 可能限制访问休眠或受限的标签页。
 
-**Message queue / Steer is not implemented.** It remains a separate proposal in the [development brief](docs/queue-and-goal.md). See the [Goal protocol and validation gates](docs/goal-protocol.md).
+## 使用
 
-## Install
+### 开启目标自动续接
 
-1. Clone or download this repository.
-2. Open `chrome://extensions` and enable **Developer mode**.
-3. Select **Load unpacked** and choose the [`extension/`](extension/) folder.
+1. 打开需要执行任务的 ChatGPT 对话。
+2. 在消息输入框附近找到「目标任务」开关。
+3. 开启开关，在 ChatGPT 原生输入框中填写目标，然后由你自己发送首条消息。
+4. 可在「⋯」设置中配置完成条件、最大自动续接次数和时间限制。
+5. 需要暂停、恢复或停止时，使用目标任务控制按钮。
 
-No Chrome restart is needed. The extension attempts to attach to existing ChatGPT tabs without refreshing them. Chrome may block access to unloaded or restricted tabs.
+也可以打开扩展弹窗，在当前已保存的对话中使用「启动目标任务」设置目标。默认上限为 **30 次自动续接**、**1440 分钟**。达到限制后任务会停止。
 
-Use the extension popup to test sound and notifications. ChatGPT page access is required; handoffs also require a model with the supported reasoning setting.
+### 理解完成状态
 
-## Optional Chrome memory cleanup
+- `GOAL_COMPLETE`：模型声明目标已完成，扩展停止自动续接。
+- `GOAL_BLOCKED`：模型声明遇到需要人工介入的阻碍，扩展停止并提示检查。
+- 达到续接次数或时间上限：任务停止。
+- 发送结果未知：扩展会保留状态并阻止自动重发。请先查看活动日志，不要直接重复点击或发送。
 
-Inspect JavaScript heaps or explicitly collect unreachable objects without closing or reloading tabs:
+### 上下文迁移
 
-```sh
-npm run memory -- --cdp http://127.0.0.1:9222
-npm run memory -- --cdp http://127.0.0.1:9222 --collect --max-tabs 3
-```
+当 ChatGPT 提示当前对话达到长度上限时，扩展会尝试通过 ChatGPT 原生的新建对话流程迁移上下文。迁移前会检查源对话、目标对话、草稿、附件和推理模式；发送后需要获得原生确认。迁移标题会追加编号。
 
-Requires Node.js 26+ and an existing local debugging connection. An existing authenticated connection can be reused with `--bridge-config`. Shared heaps are collected once; a private ledger enforces cooldowns and unknown-outcome blocks; reports record results. JavaScript heap savings do **not** guarantee lower physical RAM usage. [Options and safety behavior](docs/memory-cleanup.md).
+迁移准备或上传等待失败时，可以从扩展弹窗下载最近一次迁移记录；活动日志也会保留迁移阶段和确认结果。
 
-Strict mode refuses collection when another page's shared heap identity is unknown. `--collect --include-active --allow-unmeasured-peers` is an explicit alternative for measurable heaps; shared activity with unreachable pages remains unverified. Private macOS shortcuts can provide separate **Inspect** and **Clean available memory** actions, using the same private ledger at `$HOME/.local/state/chatgpt-chrome-memory`. [Shortcut behavior and reports](docs/memory-cleanup.md#daily-use-on-macos).
+### 查看活动日志
 
-## Development
+点击扩展图标 →「工具」→「活动日志」。可以搜索事件、查看源/目标对话、展开记录详情，并导出 JSON。日志仅保存在当前 Chrome 本地存储中；不要将含有敏感对话或草稿的日志公开分享。
 
-Node.js **26+**:
+## 安全边界
+
+- 自动发送只使用已持久化并明确授权的消息，不会把输入框中的用户草稿当作自动消息。
+- 一次发送意图只授权一次点击。
+- 点击后如果缺少确认，结果按「未知」处理，不会盲目重发。
+- 用户草稿、附件、并发编辑和手动操作优先。
+- 对话达到长度上限时走专用迁移流程，不用普通错误重试代替。
+- 扩展不会自动验证 GitHub PR 是否合并、CI 是否通过或部署是否成功；需要在相应平台单独核验。
+
+## 开发与测试
+
+需要 **Node.js 26 或更高版本**：
 
 ```sh
 npm ci
 npm run check
 ```
 
-Checks cover syntax, manifest resources, TypeScript, and synthetic DOM / Chrome API tests. Live ChatGPT sending, attachments, reasoning selection, and server-side renaming require a separate browser test.
+检查包含 JavaScript 语法、Manifest 资源、TypeScript 类型检查，以及基于合成数据的 DOM / Chrome API 测试。
 
-Contributor instructions: [AGENTS.md](AGENTS.md).
+自动化测试不等于真实 ChatGPT 浏览器端到端测试。真实发送、附件上传、推理模式切换和服务端标题修改，需要在专用测试对话中单独验证；不要在日常工作对话中进行测试。
 
-## License
+## 隐私与许可
 
-Based on [ChatGPT-Response-Complete-Notifier](https://github.com/ramhaidar/ChatGPT-Response-Complete-Notifier). Licensed under [AGPL-3.0](LICENSE); see [NOTICE.md](NOTICE.md).
+活动日志、自动消息文本和恢复副本存储在浏览器本地，可能包含对话内容、草稿和对话标识。使用前请确认设备和 Chrome 配置文件由你控制。
+
+本项目基于 [ramhaidar/ChatGPT-Response-Complete-Notifier](https://github.com/ramhaidar/ChatGPT-Response-Complete-Notifier) 修改，采用 **AGPL-3.0-only**。请保留 [LICENSE](LICENSE) 和 [NOTICE.md](NOTICE.md) 中的许可及上游归属信息。

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "ChatGPT Goals, Notifications & Retries",
+  "name": "ChatGPT 目标管理、通知与自动重试",
   "version": "1.8.187",
-  "description": "ChatGPT completion alerts, guarded error retries, Goal continuations, and context handoffs when a chat reaches its limit.",
+  "description": "ChatGPT 回复完成提醒、受保护的错误重试、目标自动续接，以及对话达到上限时的上下文迁移。",
   "permissions": [
     "alarms",
     "notifications",
@@ -24,7 +24,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "ChatGPT Prompt-Bound Alert",
+    "default_title": "ChatGPT 自动提醒与目标续接",
     "default_popup": "popup.html"
   },
   "minimum_chrome_version": "116",

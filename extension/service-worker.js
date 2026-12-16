@@ -210,13 +210,13 @@ function formatDuration(durationMs, isError) {
   const minutes = Math.floor((seconds % 3600) / 60);
   const remainingSeconds = seconds % 60;
   const parts = [];
-  if (hours) parts.push(`${hours} ч`);
-  if (minutes) parts.push(`${minutes} мин`);
-  if (remainingSeconds || !parts.length) parts.push(`${remainingSeconds} с`);
-  return `${isError ? 'Ошибка через' : 'Ответ за'} ${parts.join(' ')}`;
+  if (hours) parts.push(`${hours} 小时`);
+  if (minutes) parts.push(`${minutes} 分钟`);
+  if (remainingSeconds || !parts.length) parts.push(`${remainingSeconds} 秒`);
+  return `${isError ? '错误耗时' : '回复耗时'} ${parts.join(' ')}`;
 }
 
-async function emitBoth({ tabId = null, title = 'ChatGPT', message = 'Response finished.', isTest = false, isError = false, isWarning = false, durationMs = null, retryReason = '', ticket = null } = {}) {
+async function emitBoth({ tabId = null, title = 'ChatGPT', message = '回复已完成。', isTest = false, isError = false, isWarning = false, durationMs = null, retryReason = '', ticket = null } = {}) {
   const id = ticket?.id || (isTest
     ? `chatgpt-prompt-bound-test:${Date.now()}`
     : `chatgpt-prompt-bound:${tabId}:${Date.now()}`);
@@ -226,10 +226,10 @@ async function emitBoth({ tabId = null, title = 'ChatGPT', message = 'Response f
     chrome.notifications.create(id, {
       type: 'basic',
       iconUrl: isTest||isWarning?'icons/icon128.png':isError?'icons/status-error.png':'icons/status-success.png',
-      title: isTest ? 'Background alert test' : title,
+      title: isTest ? '后台通知测试' : title,
       message,
       contextMessage: isTest
-        ? 'Sound + desktop notification dispatched by the extension'
+        ? '扩展已触发提示音和桌面通知'
         : [isWarning?'':formatDuration(durationMs, isError), retryReason].filter(Boolean).join(' · '),
       priority: 2,
       requireInteraction: false,
@@ -250,7 +250,7 @@ async function emitBoth({ tabId = null, title = 'ChatGPT', message = 'Response f
     soundError: soundResult.status === 'rejected' ? String(soundResult.reason) : '',
     notificationError: notificationResult.status === 'rejected' ? String(notificationResult.reason) : '' });
   if (soundResult.status === 'rejected' && notificationResult.status === 'rejected') {
-    throw new Error('Both sound and desktop notification failed.');
+    throw new Error('提示音和桌面通知均发送失败。');
   }
   return id;
 }

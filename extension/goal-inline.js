@@ -5,7 +5,8 @@
   let instance=0;
   function create({document,getUrl,request,diagnose=null,version='',subscribe=()=>()=>{},alive=()=>true,composerActivity=()=>'unknown'}) {
     const policy=root.ChatGPTGoalPolicy;
-    if(!policy)throw Error('Goal policy is not loaded');
+    const displayReason=value=>typeof value==='string'?({"Восстановление запроса завершилось ошибкой":"请求恢复失败","Модель ответила точным маркером GOAL_BLOCKED":"模型返回了 GOAL_BLOCKED 阻塞标记","Отправка отменена: Нет сохранённого разрешения на эту автоматическую отправку":"自动发送已取消：缺少已保存的发送授权","Не удалось дождаться готовности нового чата":"等待新对话就绪超时","Кнопка нового чата недоступна":"新建对话按钮不可用","Исходный чат или запрос изменился; переход отменён":"源对话或请求发生变化，已取消迁移","В исходном чате идёт генерация; переход отменён":"源对话仍在生成，已取消迁移","Неподтверждённая отправка пережила перезапуск; автоматический повтор запрещён":"重启后仍无法确认上一次发送结果，已禁止自动重试","Не удалось подтвердить отправку":"无法确认消息是否已发送","Чат изменился":"对话已发生变化","Вкладка Goal закрыта":"目标任务所在标签页已关闭","Используйте Goal рядом с полем нового сообщения":"请在新消息输入框旁启用目标任务","Goal ещё ожидает первое сообщение":"目标任务仍在等待首条消息","Goal доступен только в сохранённом чате ChatGPT":"目标任务只能在已保存的 ChatGPT 对话中使用","Вкладка Goal не подтверждена":"未能确认目标任务所在的标签页","Goal доступен только на странице чата ChatGPT":"目标任务只能在 ChatGPT 对话页面使用","Предыдущая отправка не подтверждена; для нового Goal используйте другой чат в другой вкладке или вручную разберите журнал":"上一次发送尚未得到确认；如需启动新目标，请改用另一个标签页中的对话，或先手动检查活动日志","Для этого чата уже запущена цель. Сначала остановите её":"此对话已经启动目标任务，请先停止现有任务","Предыдущая ручная цель ещё активна; сначала явно выключите Goal":"上一个手动目标仍处于活动状态，请先明确关闭目标任务","Ручная отправка Goal уже ожидает подтверждения; сначала явно выключите Goal":"手动发送的目标任务仍在等待确认，请先明确关闭目标任务","Ручная отправка Goal не относится к свежему включению":"手动发送与本次新启用的目标任务不匹配","Ручная цель должна содержать точный текст до 10000 символов":"手动目标必须包含准确文本，且不超过 10000 个字符","Исходное сообщение Goal относится к другому чату":"目标任务的原始消息属于另一个对话","Автоматическое продолжение не подтверждено":"自动续接尚未得到确认","Лимит продолжений исчерпан":"已达到自动续接次数上限","Сохранённая цель не найдена":"未找到已保存的目标任务","Вкладка перешла в другой чат":"当前标签页已切换到另一个对话","Обработчик Goal недоступен во вкладке":"当前标签页中的目标任务处理器不可用","Время Goal истекло":"目标任务已超过时间限制","Остановлено пользователем":"已由用户停止","Goal изменил чат или операцию":"目标任务对应的对话或操作已发生变化"})[value]||value:value;
+    if(!policy)throw Error('目标策略模块未加载');
     const win=document.defaultView||root;
     const prefix='chatgpt-goal-inline-'+(++instance);
     const ownerToken=prefix+'-'+Math.random().toString(36).slice(2);
@@ -47,7 +48,7 @@
       expand:'<path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/>'
     };
     const bannerActions={};
-    for(const [action,label] of [['stop','Stop Goal'],['pause','Pause Goal'],['resume','Resume Goal'],['expand','Goal details']]) {
+    for(const [action,label] of [['stop','停止目标任务'],['pause','暂停目标任务'],['resume','恢复目标任务'],['expand','目标任务详情']]) {
       const button=node('button',{type:'button','aria-label':label,title:label});
       button.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[action]+'</svg>';
       bannerActions[action]=button;
@@ -68,8 +69,8 @@
       }
       const activity=record?.phase==='waiting'?composerActivity():null;
       if(activity!==null) {
-        const label='◎ '+(activity==='generating'?'Active':record.manualPending?'Confirming message':
-          activity==='idle'?'Waiting to continue':'Checking chat');
+        const label='◎ '+(activity==='generating'?'执行中':record.manualPending?'正在确认消息':
+          activity==='idle'?'等待继续':'正在检查对话');
         if(bannerStatus.textContent!==label)bannerStatus.textContent=label;
       }
       elapsedSince=(activity===null||activity==='generating')&&pageOpen&&id&&active()&&record.phase!=='paused'&&!record.pauseRequested&&!record.stopRequested?now:null;
@@ -81,16 +82,16 @@
     listen(win,'pagehide',()=>{pageOpen=false;updateElapsed();});
     listen(win,'pageshow',()=>{pageOpen=true;updateElapsed();});
     const controls=node('span',{'data-chatgpt-goal-inline':'controls','data-chatgpt-goal-version':version,class:'cggi-controls'});
-    const toggle=node('button',{type:'button',role:'switch','aria-label':'Goal','aria-checked':'false',class:'cggi-switch'},'Goal');
+    const toggle=node('button',{type:'button',role:'switch','aria-label':'目标任务','aria-checked':'false',class:'cggi-switch'},'目标任务');
     const track=node('span',{'aria-hidden':'true',class:'cggi-track'});
     toggle.append(track);
-    const details=node('button',{type:'button','aria-label':'Goal settings','aria-haspopup':'dialog','aria-controls':prefix,class:'cggi-details'},'⋯');
+    const details=node('button',{type:'button','aria-label':'目标任务设置','aria-haspopup':'dialog','aria-controls':prefix,class:'cggi-details'},'⋯');
     controls.append(toggle,details);
     const panel=node('section',{id:prefix,role:'dialog','aria-modal':'false','aria-labelledby':prefix+'-title','data-chatgpt-goal-inline':'panel',class:'cggi-panel'});
     panel.hidden=true;
     const header=node('div',{class:'cggi-header'});
-    header.append(node('strong',{id:prefix+'-title'},'Goal'));
-    const close=node('button',{type:'button','aria-label':'Close Goal settings',class:'cggi-close'},'×');
+    header.append(node('strong',{id:prefix+'-title'},'目标任务'));
+    const close=node('button',{type:'button','aria-label':'关闭目标任务设置',class:'cggi-close'},'×');
     header.append(close);
     panel.append(header);
     const status=node('p',{role:'status','aria-live':'polite',class:'cggi-status'});
@@ -105,9 +106,9 @@
     }
     const objective=node('p',{'data-goal-objective':'',class:'cggi-status'});
     objective.hidden=true;panel.append(objective);
-    field('rules','Completion criteria (optional)','textarea',{rows:'2',maxlength:'5000'});
+    field('rules','完成条件（可选）','textarea',{rows:'2',maxlength:'5000'});
     const limits=node('div',{class:'cggi-limits'});
-    for(const [name,title,max] of [['maxContinuations','Continuations',100],['maxMinutes','Minutes',1440]]) {
+    for(const [name,title,max] of [['maxContinuations','自动续接次数',100],['maxMinutes','时间限制（分钟）',1440]]) {
       const group=node('div');
       const label=node('label',{for:prefix+'-'+name},title);
       const input=node('input',{id:prefix+'-'+name,'data-goal-field':name,type:'number',min:'1',max:String(max),step:'1'});
@@ -115,9 +116,9 @@
       group.append(label,input);limits.append(group);
     }
     panel.append(limits);
-    panel.append(node('p',{class:'cggi-note'},'Write the goal in the message box and send it yourself. Goal checks completion after the first answer. GOAL_COMPLETE declares completion; GOAL_BLOCKED stops a blocked goal.'));
+    panel.append(node('p',{class:'cggi-note'},'请在 ChatGPT 输入框中填写目标并手动发送。首次回复后，目标任务会检查是否完成。模型仅在确认目标全部完成时返回 GOAL_COMPLETE；遇到无法继续的真实阻碍时返回 GOAL_BLOCKED。'));
     const actions=node('div',{class:'cggi-actions'}),buttons={};
-    for(const [action,title] of [['restore','Restore saved goal'],['pause','Pause'],['resume','Resume'],['stop','Stop Goal']]) {
+    for(const [action,title] of [['restore','恢复已保存的目标'],['pause','暂停'],['resume','继续'],['stop','停止目标任务']]) {
       const button=node('button',{type:'button','data-goal-action':action},title);
       buttons[action]=button;actions.append(button);
       // Shared page DOM is not authority to change durable Goal state.
@@ -154,23 +155,23 @@ html.dark .cggi-panel,[data-theme=dark] .cggi-panel{background:#242424;color:#ec
       hydrated=null;
     }
     resetFields();
-    const phases={preparing:'Preparing message',sending:'Sending authorized message',clicked:'Awaiting send confirmation',waiting:'Active',recovering:'Recovering request',handoff:'Moving to a new chat',paused:'Paused',completed:'Model declared GOAL_COMPLETE',blocked:'Blocked',stopped:'Stopped',moved:'Moved to a new chat'};
-    const phaseLabel=value=>value?.resumeRequested?'Resume queued':value?.phase!=='blocked'?(phases[value?.phase]||value?.phase):
-      value.reason==='Модель ответила точным маркером GOAL_BLOCKED'?'Blocked':
-      value.reason==='Восстановление запроса завершилось ошибкой'?'Recovery paused':
-      value.operation?.status==='reserved'?'Send paused':'Needs review';
+    const phases={preparing:'正在准备消息',sending:'正在发送已授权的消息',clicked:'等待发送确认',waiting:'执行中',recovering:'正在恢复请求',handoff:'正在迁移到新对话',paused:'已暂停',completed:'模型已声明 GOAL_COMPLETE',blocked:'遇到阻碍',stopped:'已停止',moved:'已迁移到新对话'};
+    const phaseLabel=value=>value?.resumeRequested?'已排队等待继续':value?.phase!=='blocked'?(phases[value?.phase]||value?.phase):
+      value.reason==='Модель ответила точным маркером GOAL_BLOCKED'?'已阻塞':
+      value.reason==='Восстановление запроса завершилось ошибкой'?'恢复流程已暂停':
+      value.operation?.status==='reserved'?'发送已暂停':'需要检查';
     function render() {
       if(!valid())return;
       const goalText=record?.goal||savedObjective();
       banner.hidden=!goalText||record?.phase==='moved';
-      bannerStatus.textContent='◎ '+(record?phaseLabel(record):'Goal pending');
+      bannerStatus.textContent='◎ '+(record?phaseLabel(record):'目标任务待启动');
       bannerText.textContent=goalText||'';
       banner.title=goalText||'';
       updateElapsed();
       const on=(active()&&!record.stopRequested)||record?.resumeRequested===true||armed();
       toggle.setAttribute('aria-checked',String(on));
       toggle.disabled=!route||(loading&&!loaded)||busy||(!loaded&&!error)||(!on&&(!!record?.operation||record?.phase==='blocked')&&!resumableStopped()&&!resumableUnknown());
-      toggle.title=!route?'Goal is available on ChatGPT chat pages':!loaded&&error?'Retry loading Goal':active()?'Stop Goal automatic continuations':armed()?'Turn Goal off':'Turn Goal on for the message you send';
+      toggle.title=!route?'请在 ChatGPT 对话页面使用目标任务':!loaded&&error?'重新加载目标任务':active()?'停止目标任务的自动续接':armed()?'关闭目标任务':'为下一条由你发送的消息启用目标任务';
       details.setAttribute('aria-expanded',String(open));
       const editable=!!route&&loaded&&!loading&&!busy&&!active()&&!armed()&&!resumableStopped();
       const paused=resumableStopped()||resumableUnknown()||record?.phase==='paused'||record?.phase==='handoff'&&record.preHandoffPhase==='paused'||
@@ -191,22 +192,22 @@ html.dark .cggi-panel,[data-theme=dark] .cggi-panel{background:#242424;color:#ec
         bannerActions[action].disabled=buttons[action].disabled;
       }
       objective.hidden=!record?.goal&&!(restorable&&savedObjective());
-      objective.textContent=restorable?'Saved objective: '+savedObjective():record?.goal?'Objective: '+record.goal+(record.supplements||[]).map((item,index)=>'\n\nFollow-up '+(index+1)+': '+item.userText).join(''):'';
-      let message=!route?'Open a ChatGPT chat to use Goal.':!loaded?'Loading Goal…':'Off. Turn Goal on, then write the goal in the message box and send it yourself.';
+      objective.textContent=restorable?'已保存的目标：'+savedObjective():record?.goal?'目标：'+record.goal+(record.supplements||[]).map((item,index)=>'\n\n补充说明 '+(index+1)+'：'+item.userText).join(''):'';
+      let message=!route?'请打开一个 ChatGPT 对话以使用目标任务。':!loaded?'正在加载目标任务…':'当前未启用。请打开目标任务开关，在输入框中填写目标并手动发送。';
       if(record) {
-        message=phaseLabel(record)+' · '+record.continuations+' / '+record.maxContinuations+' continuations';
-        if(record.deadlineAt)message+=' · deadline '+new Date(record.deadlineAt).toLocaleTimeString();
-        if(record.reason)message+=' · '+record.reason;
-        if(record.recoveryJournalFailure)message+=' · Last recovery check could not verify the activity journal. Goal and history are preserved; no recovery was authorized. Review the activity log.';
+        message=phaseLabel(record)+' · '+record.continuations+' / '+record.maxContinuations+' 次续接';
+        if(record.deadlineAt)message+=' · 截止时间：'+new Date(record.deadlineAt).toLocaleTimeString();
+        if(record.reason)message+=' · '+displayReason(record.reason);
+        if(record.recoveryJournalFailure)message+=' · 最近一次恢复检查无法验证活动日志。目标和历史记录已保留，未授权任何恢复发送。请检查活动日志。';
         if(record.operation&&['blocked','stopped'].includes(record.phase))message+=record.operation.status==='reserved'
-          ?' · Message was not sent. Resume verifies the saved operation before continuing.'
-          :' · Previous send is unconfirmed. Resume verifies it before continuing. Your Goal and history are saved.';
-        if(record.phase==='blocked'&&!paused)message+=' · Review the activity log before continuing.';
+          ?' · 上一条消息尚未发送。点击继续后会先核对已保存的操作，不会盲目重复发送。'
+          :' · 上一次发送结果尚未确认。继续前会先核对发送状态；目标和历史记录均已保存。';
+        if(record.phase==='blocked'&&!paused)message+=' · 继续前请检查活动日志。';
       }
-      if(composer?.phase==='armed')message='On. Write the goal in the message box and send it yourself. Turn Goal off to change settings.';
-      if(restorableArmed())message='Your first message is saved. Restore saved goal to confirm Goal without resending it.';
-      if(composer?.phase==='intent')message='Confirmation pending. Your objective is saved. Background verification continues without resending your message.';
-      status.textContent=error||(busy?'Saving Goal…':message);
+      if(composer?.phase==='armed')message='已启用。请在输入框中填写目标并手动发送；如需修改设置，请先关闭目标任务。';
+      if(restorableArmed())message='首条消息已保存。点击“恢复已保存的目标”即可确认目标任务，不会重新发送首条消息。';
+      if(composer?.phase==='intent')message='正在等待确认。目标内容已保存，后台会继续核验，不会重复发送你的消息。';
+      status.textContent=error?displayReason(error):(busy?'正在保存目标任务…':message);
       toggle.setAttribute('aria-description',status.textContent);
       if(open)position();
     }
@@ -350,8 +351,8 @@ html.dark .cggi-panel,[data-theme=dark] .cggi-panel{background:#242424;color:#ec
         (route===binding.origin||route===binding.allocated);
     }
     function validateResult(result,url) {
-      if(result?.url&&policy.pageUrl(result.url)!==url)throw Error('Goal response belongs to another chat');
-      if(result?.record&&policy.canonical(result.record.url)!==policy.canonical(url))throw Error('Goal response belongs to another chat');
+      if(result?.url&&policy.pageUrl(result.url)!==url)throw Error('目标任务响应不属于当前对话');
+      if(result?.record&&policy.canonical(result.record.url)!==policy.canonical(url))throw Error('目标任务响应不属于当前对话');
     }
     function apply(result) {
       if(Number.isInteger(result.tabId)&&result.tabId>=0)ownTabId=result.tabId;
@@ -407,16 +408,16 @@ html.dark .cggi-panel,[data-theme=dark] .cggi-panel{background:#242424;color:#ec
       try {
         const result=await request({type:'CHATGPT_GOAL_INLINE',action:'bind',armId:id,url});
         if(!contextMatches(token))return;
-        if(!result?.ok)throw Object.assign(Error(result?.error||result?.reason||'Goal message confirmation is pending'),{confirmationRefused:result?.refused===true});
+        if(!result?.ok)throw Object.assign(Error(result?.error||result?.reason||'目标消息仍在等待确认'),{confirmationRefused:result?.refused===true});
         // Re-read the real page URL in contextMatches before accepting a result.
         if(deferAllocation(result))return;
-        if(result?.url&&![url,route].includes(policy.pageUrl(result.url)))throw Error('Goal confirmation belongs to another chat');
+        if(result?.url&&![url,route].includes(policy.pageUrl(result.url)))throw Error('目标确认信息不属于当前对话');
         if(result.pending===true) {
-          if(result.composer&&result.composer.id!==id)throw Error('Goal intent changed');
+          if(result.composer&&result.composer.id!==id)throw Error('目标任务意图已发生变化');
           binding.inFlight=false;scheduleBind();return;
         }
         validateResult({...result,url:route},route);
-        if(!result.record||result.composer?.phase!=='bound'||result.composer.id!==id)throw Error('Goal message confirmation was not acknowledged');
+        if(!result.record||result.composer?.phase!=='bound'||result.composer.id!==id)throw Error('目标消息尚未获得确认');
         apply(result);
         if(!record||composer?.phase!=='bound')throw Error('Goal message confirmation belongs to another chat');
         stopBinding();error='';failedBinding=null;render();
@@ -441,7 +442,7 @@ html.dark .cggi-panel,[data-theme=dark] .cggi-panel{background:#242424;color:#ec
       try {
         const result=await request({type:'CHATGPT_GOAL_INLINE',action:'get',url});
         if(!accepts(url,revision,serial))return;
-        if(!result?.ok)throw Error(result?.error||result?.reason||'Could not load Goal');
+        if(!result?.ok)throw Error(result?.error||result?.reason||'无法加载目标任务');
         if(deferAllocation(result)){render();return;}
         validateResult(result,url);
         const keepError=!!binding?.stopped||failedBinding&&error===failedBinding.message;
@@ -497,10 +498,10 @@ html.dark .cggi-panel,[data-theme=dark] .cggi-panel{background:#242424;color:#ec
         const result=await request({type:'CHATGPT_GOAL_INLINE',action,url,...input});
         if(!currentAction())return;
         validateResult(result,url);
-        if(!result?.ok)throw Error(result?.error||result?.reason||'Goal action was not confirmed');
+        if(!result?.ok)throw Error(result?.error||result?.reason||'目标任务操作尚未获得确认');
         if(arm) {
           if(typeof result.composer?.id!=='string'||!result.composer.id||result.composer.phase!=='armed'||policy.pageUrl(result.composer.url)!==url)
-            throw Error('Goal arming was not acknowledged');
+            throw Error('目标任务启用状态尚未获得确认');
           acknowledgedId=result.composer.id;
         }
         if(arm?.token!=null) {
@@ -548,9 +549,9 @@ html.dark .cggi-panel,[data-theme=dark] .cggi-panel{background:#242424;color:#ec
       try {
         const result=await request({type:'CHATGPT_GOAL_INLINE',action:'intent',armId:id,url,text,baselineKey,eventAt,linkTargets});
         if(!contextMatches(token))return {ok:false};
-        if(result?.url&&![url,route].includes(policy.pageUrl(result.url)))throw Error('Goal intent belongs to another chat');
-        if(!result?.ok)throw Error(result?.error||result?.reason||'Goal intent was not saved');
-        if(result.composer?.id!==id||result.composer.phase!=='intent')throw Error('Goal intent was not acknowledged');
+        if(result?.url&&![url,route].includes(policy.pageUrl(result.url)))throw Error('目标任务意图不属于当前对话');
+        if(!result?.ok)throw Error(result?.error||result?.reason||'目标任务意图未能保存');
+        if(result.composer?.id!==id||result.composer.phase!=='intent')throw Error('目标任务意图尚未获得确认');
         // A persisted intent may follow a new chat from / to its allocated URL.
         composer=result.composer;record=null;loaded=true;hydrate();resumeBinding();
         return {ok:true};
