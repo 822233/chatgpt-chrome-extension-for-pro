@@ -5,6 +5,7 @@
   let instance=0;
   function create({document,getUrl,request,diagnose=null,version='',subscribe=()=>()=>{},alive=()=>true,composerActivity=()=>'unknown'}) {
     const policy=root.ChatGPTGoalPolicy;
+    const displayReason=value=>typeof value==='string'?({"Восстановление запроса завершилось ошибкой":"请求恢复失败","Модель ответила точным маркером GOAL_BLOCKED":"模型返回了 GOAL_BLOCKED 阻塞标记","Отправка отменена: Нет сохранённого разрешения на эту автоматическую отправку":"自动发送已取消：缺少已保存的发送授权","Не удалось дождаться готовности нового чата":"等待新对话就绪超时","Кнопка нового чата недоступна":"新建对话按钮不可用","Исходный чат или запрос изменился; переход отменён":"源对话或请求发生变化，已取消迁移","В исходном чате идёт генерация; переход отменён":"源对话仍在生成，已取消迁移","Неподтверждённая отправка пережила перезапуск; автоматический повтор запрещён":"重启后仍无法确认上一次发送结果，已禁止自动重试","Не удалось подтвердить отправку":"无法确认消息是否已发送","Чат изменился":"对话已发生变化","Вкладка Goal закрыта":"目标任务所在标签页已关闭","Используйте Goal рядом с полем нового сообщения":"请在新消息输入框旁启用目标任务","Goal ещё ожидает первое сообщение":"目标任务仍在等待首条消息"})[value]||value:value;
     if(!policy)throw Error('目标策略模块未加载');
     const win=document.defaultView||root;
     const prefix='chatgpt-goal-inline-'+(++instance);
@@ -154,7 +155,7 @@ html.dark .cggi-panel,[data-theme=dark] .cggi-panel{background:#242424;color:#ec
       hydrated=null;
     }
     resetFields();
-    const phases={preparing:'Preparing message',sending:'Sending authorized message',clicked:'Awaiting send confirmation',waiting:'执行中',recovering:'Recovering request',handoff:'Moving to a new chat',paused:'Paused',completed:'Model declared GOAL_COMPLETE',blocked:'Blocked',stopped:'Stopped',moved:'Moved to a new chat'};
+    const phases={preparing:'正在准备消息',sending:'正在发送已授权的消息',clicked:'等待发送确认',waiting:'执行中',recovering:'正在恢复请求',handoff:'正在迁移到新对话',paused:'已暂停',completed:'模型已声明 GOAL_COMPLETE',blocked:'遇到阻碍',stopped:'已停止',moved:'已迁移到新对话'};
     const phaseLabel=value=>value?.resumeRequested?'已排队等待继续':value?.phase!=='blocked'?(phases[value?.phase]||value?.phase):
       value.reason==='Модель ответила точным маркером GOAL_BLOCKED'?'Blocked':
       value.reason==='Восстановление запроса завершилось ошибкой'?'恢复流程已暂停':
@@ -191,12 +192,12 @@ html.dark .cggi-panel,[data-theme=dark] .cggi-panel{background:#242424;color:#ec
         bannerActions[action].disabled=buttons[action].disabled;
       }
       objective.hidden=!record?.goal&&!(restorable&&savedObjective());
-      objective.textContent=restorable?'已保存的目标：'+savedObjective():record?.goal?'目标：'+record.goal+(record.supplements||[]).map((item,index)=>'\n\n补充说明 '+(index+1)+': '+item.userText).join(''):'';
+      objective.textContent=restorable?'已保存的目标：'+savedObjective():record?.goal?'目标：'+record.goal+(record.supplements||[]).map((item,index)=>'\n\n补充说明 '+(index+1)+'：'+item.userText).join(''):'';
       let message=!route?'请打开一个 ChatGPT 对话以使用目标任务。':!loaded?'正在加载目标任务…':'当前未启用。请打开目标任务开关，在输入框中填写目标并手动发送。';
       if(record) {
-        message=phaseLabel(record)+' · '+record.continuations+' / '+record.maxContinuations+' continuations';
+        message=phaseLabel(record)+' · '+record.continuations+' / '+record.maxContinuations+' 次续接';
         if(record.deadlineAt)message+=' · 截止时间：'+new Date(record.deadlineAt).toLocaleTimeString();
-        if(record.reason)message+=' · '+record.reason;
+        if(record.reason)message+=' · '+displayReason(record.reason);
         if(record.recoveryJournalFailure)message+=' · 最近一次恢复检查无法验证活动日志。目标和历史记录已保留，未授权任何恢复发送。请检查活动日志。';
         if(record.operation&&['blocked','stopped'].includes(record.phase))message+=record.operation.status==='reserved'
           ?' · 上一条消息尚未发送。点击继续后会先核对已保存的操作，不会盲目重复发送。'
@@ -206,7 +207,7 @@ html.dark .cggi-panel,[data-theme=dark] .cggi-panel{background:#242424;color:#ec
       if(composer?.phase==='armed')message='已启用。请在输入框中填写目标并手动发送；如需修改设置，请先关闭目标任务。';
       if(restorableArmed())message='首条消息已保存。点击“恢复已保存的目标”即可确认目标任务，不会重新发送首条消息。';
       if(composer?.phase==='intent')message='正在等待确认。目标内容已保存，后台会继续核验，不会重复发送你的消息。';
-      status.textContent=error||(busy?'正在保存目标任务…':message);
+      status.textContent=error?displayReason(error):(busy?'正在保存目标任务…':message);
       toggle.setAttribute('aria-description',status.textContent);
       if(open)position();
     }
