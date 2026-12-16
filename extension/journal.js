@@ -39,7 +39,7 @@ function render(entries) {
     if (/failed|blocked/.test(entry.kind)) summary.className = 'error';
     details.append(summary);
     const ids = document.createElement('p');
-    for (const [label,url,id] of [['Чат',entry.sourceUrl,entry.sourceChatId],['Новый чат',entry.targetUrl,entry.targetChatId]]) {
+    for (const [label,url,id] of [['源对话',entry.sourceUrl,entry.sourceChatId],['新对话',entry.targetUrl,entry.targetChatId]]) {
       if (!id) continue;
       const link = document.createElement('a'); link.textContent = `${label}: ${id}`; link.href = `https://chatgpt.com/c/${encodeURIComponent(id)}`; link.target = '_blank'; link.rel = 'noopener'; ids.append(link, document.createElement('br'));
     }
