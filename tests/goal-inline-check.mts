@@ -131,7 +131,7 @@ function fixture(initial=chat,beforeRoot=false,hiddenComposer=false,nestedReason
   return {document,window,calls,state,instance,element,click,context,nativeSend,
     now:()=>clock,timers:()=>timers.size,nextDelay:()=>timers.size?Math.min(...Array.from(timers.values(),t=>t.at-clock)):null,advance:async(ms:number)=>{clock+=ms;for(const [id,timer] of Array.from(timers))if(timer.at<=clock){timers.delete(id);timer.run();}await tick();},
     composerState:()=>composerState,setComposer:(value:Composer|null)=>{composerState=value;},bindable:(value=true)=>{bindable=value;},
-    toggle:()=>element('[role=switch]'),details:()=>element('[aria-label="Goal settings"]'),panel:()=>element<HTMLElement>('[data-chatgpt-goal-inline=panel]'),
+    toggle:()=>element('[role=switch]'),details:()=>element('[aria-label="目标任务设置"]'),panel:()=>element<HTMLElement>('[data-chatgpt-goal-inline=panel]'),
     field:(name:string)=>element<HTMLInputElement|HTMLTextAreaElement>('[data-goal-field='+name+']'),
     action:(name:string)=>element('[data-goal-action='+name+']'),
     setUrl:(value:string)=>{url=value;},setRecord:(value:GoalRecord|null)=>{record=value;},
@@ -157,7 +157,7 @@ function fixture(initial=chat,beforeRoot=false,hiddenComposer=false,nestedReason
   assert.equal(armed.rules,'Synthetic criteria');assert.equal(armed.maxContinuations,30);assert.equal(armed.maxMinutes,1440);
   assert.equal('text' in armed,false);assert.equal('goal' in armed,false);
   assert.equal(f.toggle().getAttribute('aria-checked'),'true');assert.equal(f.field('rules').disabled,true);
-  assert.match(f.panel().textContent!,/Write the goal in the message box and send it yourself/);
+  assert.match(f.panel().textContent!,/请在 ChatGPT 输入框中填写目标并手动发送/);
   assert.equal(f.timers(),0,'arming never starts polling or sending');
   const armedId=f.composerState()!.id;f.click(f.toggle());await tick();assert.equal(f.calls.at(-1)!.action,'disarm');
   assert.equal(f.calls.at(-1)!.armId,armedId,'Off is fenced to the exact acknowledged arming');
