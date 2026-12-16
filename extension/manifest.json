@@ -24,7 +24,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "ChatGPT Prompt-Bound Alert",
+    "default_title": "ChatGPT 自动提醒与目标续接",
     "default_popup": "popup.html"
   },
   "minimum_chrome_version": "116",
