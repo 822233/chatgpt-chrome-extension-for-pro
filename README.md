@@ -4,7 +4,11 @@
 
 版本：**1.8.187** · Chrome / Chromium **116+** · 无需构建步骤
 
-[许可证](LICENSE) · [上游说明](NOTICE.md)
+<img width="970" height="164" alt="项目界面预览" src="https://github.com/user-attachments/assets/83e7f1c7-bbfb-4373-892f-a04a18aa4945" />
+<img width="241" height="438" alt="扩展弹窗预览" src="https://github.com/user-attachments/assets/3c2c5c2a-9373-4ccf-973d-d5c9daa5b9b0" />
+<img width="351" height="429" alt="目标任务界面预览" src="https://github.com/user-attachments/assets/2cbb5d54-ed51-4dbd-8a07-73521bf05262" />
+
+[English](README.en.md) · [许可证](LICENSE) · [上游说明](NOTICE.md)
 
 ## 功能
 
