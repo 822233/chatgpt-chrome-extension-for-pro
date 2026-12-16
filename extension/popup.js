@@ -2,6 +2,7 @@
 
 const button = document.getElementById('test');
 const status = document.getElementById('status');
+const displayReason=value=>typeof value==='string'?({"Восстановление запроса завершилось ошибкой":"请求恢复失败","Модель ответила точным маркером GOAL_BLOCKED":"模型返回了 GOAL_BLOCKED 阻塞标记","Отправка отменена: Нет сохранённого разрешения на эту автоматическую отправку":"自动发送已取消：缺少已保存的发送授权","Не удалось дождаться готовности нового чата":"等待新对话就绪超时","Кнопка нового чата недоступна":"新建对话按钮不可用","Исходный чат или запрос изменился; переход отменён":"源对话或请求发生变化，已取消迁移","В исходном чате идёт генерация; переход отменён":"源对话仍在生成，已取消迁移","Неподтверждённая отправка пережила перезапуск; автоматический повтор запрещён":"重启后仍无法确认上一次发送结果，已禁止自动重试","Не удалось подтвердить отправку":"无法确认消息是否已发送","Чат изменился":"对话已发生变化","Вкладка Goal закрыта":"目标任务所在标签页已关闭","Используйте Goal рядом с полем нового сообщения":"请在新消息输入框旁启用目标任务","Goal ещё ожидает первое сообщение":"目标任务仍在等待首条消息"})[value]||value:value;
 
 button.addEventListener('click', async () => {
   button.disabled = true;
@@ -21,7 +22,7 @@ button.addEventListener('click', async () => {
 document.getElementById('handoff').addEventListener('click', async () => {
   const result = await chrome.runtime.sendMessage({ type: 'CHATGPT_HANDOFF_DOWNLOAD' });
   if (!result?.ok) { status.textContent = '当前标签页没有可下载的对话迁移记录。'; return; }
-  const text = result.text + (result.draft ? `\n\n--- Unsent draft ---\n${result.draft}` : '');
+  const text = result.text + (result.draft ? `\n\n--- 未发送的草稿 ---\n${result.draft}` : '');
   const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
   const link = document.createElement('a');
   link.href = url;
@@ -124,7 +125,7 @@ async function goalAction(action) {
   }catch(error){
     goalBusy=false;
     showGoal(goalRecord);
-    goalUi.status.textContent='目标任务：'+String(error?.message||error);
+    goalUi.status.textContent='目标任务：'+displayReason(String(error?.message||error));
   }
 }
 for(const action of ['start','pause','resume','stop'])
