@@ -135,7 +135,7 @@ chrome.runtime.sendMessage({type:'CHATGPT_GOAL_CONTROL',action:'get'}).then(resu
   if(typeof result.tabId!=='number'||!result.url)throw Error('找不到当前活动的 ChatGPT 对话。');
   goalBinding={tabId:result.tabId,url:result.url};
   showGoal(result.record);
-}).catch(error=>{goalUi.status.textContent='目标任务：'+String(error?.message||error);});
+}).catch(error=>{goalUi.status.textContent='目标任务：'+displayReason(String(error?.message||error));});
 
 const retryForm=document.getElementById('retry-form');
 const retryInput=document.getElementById('retry-message');
