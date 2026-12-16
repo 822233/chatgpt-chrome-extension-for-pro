@@ -157,7 +157,7 @@ html.dark .cggi-panel,[data-theme=dark] .cggi-panel{background:#242424;color:#ec
     resetFields();
     const phases={preparing:'正在准备消息',sending:'正在发送已授权的消息',clicked:'等待发送确认',waiting:'执行中',recovering:'正在恢复请求',handoff:'正在迁移到新对话',paused:'已暂停',completed:'模型已声明 GOAL_COMPLETE',blocked:'遇到阻碍',stopped:'已停止',moved:'已迁移到新对话'};
     const phaseLabel=value=>value?.resumeRequested?'已排队等待继续':value?.phase!=='blocked'?(phases[value?.phase]||value?.phase):
-      value.reason==='Модель ответила точным маркером GOAL_BLOCKED'?'Blocked':
+      value.reason==='Модель ответила точным маркером GOAL_BLOCKED'?'已阻塞':
       value.reason==='Восстановление запроса завершилось ошибкой'?'恢复流程已暂停':
       value.operation?.status==='reserved'?'发送已暂停':'需要检查';
     function render() {
